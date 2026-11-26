@@ -1,0 +1,67 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # 每天 UTC 03:00 = 北京 11:00
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: 探针（看 runner 环境 + 写回报告）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: runner 基本盘
+        run: |
+          echo "job 开始: $(date -u +%H:%M:%S UTC)"
+          echo "os=$RUNNER_OS arch=$RUNNER_ARCH name=$RUNNER_NAME"
+          nproc
+          free -h | head -2
+          df -h / | tail -1
+          python3 --version
+          command -v soffice || echo "soffice: 未预装"
+          command -v node && node --version || echo "node: 未预装"
+
+      - name: 生成报告
+        run: |
+          python3 scripts/report.py > REPORT.md
+          cat REPORT.md
+
+      - name: 提交回仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add REPORT.md
+          if git diff --staged --quiet; then
+            echo "报告无变化，跳过提交"
+          else
+            git commit -m "chore: refresh report [skip ci]"
+            git push
+          fi
+          echo "job 结束: $(date -u +%H:%M:%S UTC)"
+
+  parallel:
+    name: 并行分片 ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: 分片 ${{ matrix.shard }} 跑 45 秒
+        run: |
+          echo "shard ${{ matrix.shard }} 开始 $(date -u +%H:%M:%S UTC)"
+          sleep 45
+          echo "shard ${{ matrix.shard }} 结束 $(date -u +%H:%M:%S UTC)"
