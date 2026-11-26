@@ -1,0 +1,30 @@
+name: android probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: env
+        run: |
+          echo "RUNNER_IMAGE: $ImageOS $ImageVersion"
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
+          echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+      - name: java
+        run: java -version 2>&1 | head -3
+      - name: sdk layout
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          ls "$SDK" 2>/dev/null || echo "(no sdk dir)"
+          echo "--- ndk ---"
+          ls "$SDK/ndk" 2>/dev/null || echo "(no ndk dir)"
+          echo "--- build-tools ---"
+          ls "$SDK/build-tools" 2>/dev/null || echo "(no build-tools)"
+          echo "--- platforms ---"
+          ls "$SDK/platforms" 2>/dev/null || echo "(no platforms)"
+          echo "--- cmake ---"
+          ls "$SDK/cmake" 2>/dev/null || echo "(no cmake)"
+      - name: gradle
+        run: gradle --version 2>&1 | head -6 || echo "(gradle not on PATH)"
