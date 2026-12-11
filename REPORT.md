@@ -1,6 +1,6 @@
 # Runner 实测报告
 
-- 生成时间（UTC）：`2026-12-10 17:33:00`
+- 生成时间（UTC）：`2026-12-11 18:54:50`
 - 运行环境：`Linux 7.0.0-1020-azure / x86_64`
 - Python：`3.14.4`
 - CPU 核数：`4`
@@ -8,5 +8,5 @@
 - 根分区：`87G free of 145G`
 - 预装 LibreOffice：`没有`
 - 预装 Node：`v24.22.3`
-- GitHub runner 标识：`GitHub Actions 1000000084`
+- GitHub runner 标识：`GitHub Actions 1000000093`
 - 复现性：runner 每次都是全新虚拟机，本文件靠 commit 才活下来
